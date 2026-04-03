@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Products</title>
+  <style>
+    body {
+      font-family: Arial;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      border: 1px solid #ccc;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Products</h1>
+<div class="container" id="products"></div>
+
+<script>
+fetch("https://dummyjson.com/products/search?q=")
+  .then(res => res.json())
+  .then(data => {
+    let products = data.products;
+    let container = document.getElementById("products");
+
+    products.forEach(product => {
+      container.innerHTML += `
+        <div class="card">
+          <img src="${product.thumbnail}" />
+          <h3>${product.title}</h3>
+          <p>💲 ${product.price}</p>
+          <p>⭐ ${product.rating}</p>
+        </div>
+      `;
+    });
+  });
+</script>
+
+</body>
+</html>
