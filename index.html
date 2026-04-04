@@ -2,12 +2,13 @@
 <html dir="rtl" lang="ar">
 <head>
     <meta charset="UTF-8">
-    <title>نظام البحث - جميع المنتجات</title>
+    <title>نظام البحث - جميع المنتجات (API)</title>
     <style>
         body { font-family: Arial; background: #f5f5f5; padding: 20px; margin: 0; }
         .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 12px; }
         .search-box { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
         input { flex: 1; padding: 12px; font-size: 18px; border: 1px solid #ccc; border-radius: 8px; }
+        select { padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; background: white; }
         button { padding: 12px 24px; background: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
         button:hover { background: #0056b3; }
         .reset-btn { background: #6c757d; }
@@ -22,99 +23,208 @@
         .desc { color: #555; font-size: 13px; line-height: 1.4; margin-top: 8px; }
         .count-badge { background: #28a745; color: white; padding: 5px 12px; border-radius: 20px; display: inline-block; margin-bottom: 15px; }
         h2 { margin-top: 0; }
+        .loading { text-align: center; padding: 40px; color: #666; }
+        .error { background: #fee; color: #c00; padding: 15px; border-radius: 8px; text-align: center; }
+        .stock { font-size: 12px; color: #666; margin-top: 5px; }
+        .rating { color: #f5a623; margin: 5px 0; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2>🛍️ مستودع المنتجات</h2>
+        <h2>🛍️ مستودع المنتجات (من API حقيقي)</h2>
         
         <div class="search-box">
-            <input type="text" id="searchInput" placeholder="🔍 ابحث عن منتج... (مثال: beauty, red, apple, chair, lipstick)" autocomplete="off">
+            <input type="text" id="searchInput" placeholder="🔍 ابحث عن منتج... (مثال: beauty, apple, lipstick, chair)" autocomplete="off">
+            <select id="categorySelect">
+                <option value="">كل الأقسام</option>
+                <option value="beauty">تجميل</option>
+                <option value="fragrances">عطور</option>
+                <option value="furniture">أثاث</option>
+                <option value="groceries">مواد غذائية</option>
+            </select>
             <button onclick="searchProducts()">بحث</button>
             <button class="reset-btn" onclick="resetAndShowAll()">عرض الكل</button>
         </div>
 
         <div id="results">
-            <div class="count-badge" id="countBadge">📦 تحميل المنتجات...</div>
+            <div class="count-badge" id="countBadge">📦 جاري التحميل من API...</div>
             <div class="products-grid" id="productsGrid"></div>
         </div>
     </div>
 
     <script>
-        // كل المنتجات زي ما هي من الرابط بتاعك
-        const data = {"products":[{"id":1,"title":"Essence Mascara Lash Princess","description":"The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects.","category":"beauty","price":9.99,"brand":"Essence"},{"id":2,"title":"Eyeshadow Palette with Mirror","description":"The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks.","category":"beauty","price":19.99,"brand":"Glamour Beauty"},{"id":3,"title":"Powder Canister","description":"The Powder Canister is a finely milled setting powder designed to set makeup and control shine.","category":"beauty","price":14.99,"brand":"Velvet Touch"},{"id":4,"title":"Red Lipstick","description":"The Red Lipstick is a classic and bold choice for adding a pop of color to your lips.","category":"beauty","price":12.99,"brand":"Chic Cosmetics"},{"id":5,"title":"Red Nail Polish","description":"The Red Nail Polish offers a rich and glossy red hue for vibrant and polished nails.","category":"beauty","price":8.99,"brand":"Nail Couture"},{"id":6,"title":"Calvin Klein CK One","description":"CK One by Calvin Klein is a classic unisex fragrance, known for its fresh and clean scent.","category":"fragrances","price":49.99,"brand":"Calvin Klein"},{"id":7,"title":"Chanel Coco Noir Eau De","description":"Coco Noir by Chanel is an elegant and mysterious fragrance, featuring notes of grapefruit, rose, and sandalwood.","category":"fragrances","price":129.99,"brand":"Chanel"},{"id":8,"title":"Dior J'adore","description":"J'adore by Dior is a luxurious and floral fragrance, known for its blend of ylang-ylang, rose, and jasmine.","category":"fragrances","price":89.99,"brand":"Dior"},{"id":9,"title":"Dolce Shine Eau de","description":"Dolce Shine by Dolce & Gabbana is a vibrant and fruity fragrance, featuring notes of mango, jasmine, and blonde woods.","category":"fragrances","price":69.99,"brand":"Dolce & Gabbana"},{"id":10,"title":"Gucci Bloom Eau de","description":"Gucci Bloom by Gucci is a floral and captivating fragrance, with notes of tuberose, jasmine, and Rangoon creeper.","category":"fragrances","price":79.99,"brand":"Gucci"},{"id":11,"title":"Annibale Colombo Bed","description":"The Annibale Colombo Bed is a luxurious and elegant bed frame, crafted with high-quality materials.","category":"furniture","price":1899.99,"brand":"Annibale Colombo"},{"id":12,"title":"Annibale Colombo Sofa","description":"The Annibale Colombo Sofa is a sophisticated and comfortable seating option, featuring exquisite design.","category":"furniture","price":2499.99,"brand":"Annibale Colombo"},{"id":13,"title":"Bedside Table African Cherry","description":"The Bedside Table in African Cherry is a stylish and functional addition to your bedroom.","category":"furniture","price":299.99,"brand":"Furniture Co."},{"id":14,"title":"Knoll Saarinen Executive Conference Chair","description":"The Knoll Saarinen Executive Conference Chair is a modern and ergonomic chair for your office.","category":"furniture","price":499.99,"brand":"Knoll"},{"id":15,"title":"Wooden Bathroom Sink With Mirror","description":"The Wooden Bathroom Sink with Mirror is a unique and stylish addition to your bathroom.","category":"furniture","price":799.99,"brand":"Bath Trends"},{"id":16,"title":"Apple","description":"Fresh and crisp apples, perfect for snacking or incorporating into various recipes.","category":"groceries","price":1.99,"brand":"Fresh Farms"},{"id":17,"title":"Beef Steak","description":"High-quality beef steak, great for grilling or cooking to your preferred level of doneness.","category":"groceries","price":12.99,"brand":"Prime Meats"},{"id":18,"title":"Cat Food","description":"Nutritious cat food formulated to meet the dietary needs of your feline friend.","category":"groceries","price":8.99,"brand":"PetCare"},{"id":19,"title":"Chicken Meat","description":"Fresh and tender chicken meat, suitable for various culinary preparations.","category":"groceries","price":9.99,"brand":"Farm Fresh"},{"id":20,"title":"Cooking Oil","description":"Versatile cooking oil suitable for frying, sautéing, and various culinary applications.","category":"groceries","price":4.99,"brand":"PureGold"},{"id":21,"title":"Cucumber","description":"Crisp and hydrating cucumbers, ideal for salads, snacks, or as a refreshing side.","category":"groceries","price":1.49,"brand":"GreenHarvest"},{"id":22,"title":"Dog Food","description":"Specially formulated dog food designed to provide essential nutrients for your canine companion.","category":"groceries","price":10.99,"brand":"PetCare"},{"id":23,"title":"Eggs","description":"Fresh eggs, a versatile ingredient for baking, cooking, or breakfast.","category":"groceries","price":2.99,"brand":"Happy Hens"},{"id":24,"title":"Fish Steak","description":"Quality fish steak, suitable for grilling, baking, or pan-searing.","category":"groceries","price":14.99,"brand":"OceanFresh"},{"id":25,"title":"Green Bell Pepper","description":"Fresh and vibrant green bell pepper, perfect for adding color and flavor to your dishes.","category":"groceries","price":1.29,"brand":"GreenHarvest"},{"id":26,"title":"Green Chili Pepper","description":"Spicy green chili pepper, ideal for adding heat to your favorite recipes.","category":"groceries","price":0.99,"brand":"SpiceMaster"},{"id":27,"title":"Honey Jar","description":"Pure and natural honey in a convenient jar, perfect for sweetening beverages.","category":"groceries","price":6.99,"brand":"NatureSweet"},{"id":28,"title":"Ice Cream","description":"Creamy and delicious ice cream, available in various flavors for a delightful treat.","category":"groceries","price":5.49,"brand":"FrostyJoy"},{"id":29,"title":"Juice","description":"Refreshing fruit juice, packed with vitamins and great for staying hydrated.","category":"groceries","price":3.99,"brand":"FreshSip"},{"id":30,"title":"Kiwi","description":"Nutrient-rich kiwi, perfect for snacking or adding a tropical twist to your dishes.","category":"groceries","price":2.49,"brand":"TropicalFruits"}]};
+        // المتغيرات العامة
+        let allProducts = [];     // لتخزين كل المنتجات بعد جلبها
+        let isLoading = false;    // لمنع الطلبات المتكررة
 
-        // دالة عرض المنتجات (بتاخد مصفوفة المنتجات وتعرضها)
+        // دالة جلب البيانات من الـ API
+        async function fetchProductsFromAPI(searchQuery = '') {
+            try {
+                isLoading = true;
+                showLoading(true);
+                
+                let url = 'https://dummyjson.com/products/search';
+                if (searchQuery && searchQuery.trim() !== '') {
+                    url += `?q=${encodeURIComponent(searchQuery)}`;
+                } else {
+                    // لو مفيش بحث، نجيب أول 30 منتج
+                    url = 'https://dummyjson.com/products?limit=30';
+                }
+                
+                console.log('جاري الاتصال بـ:', url);
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('تم استلام البيانات:', data);
+                
+                // التأكد من وجود products في الاستجابة
+                if (data && data.products && Array.isArray(data.products)) {
+                    allProducts = data.products;
+                    return allProducts;
+                } else {
+                    throw new Error('البيانات المستلمة لا تحتوي على منتجات');
+                }
+                
+            } catch (error) {
+                console.error('خطأ في جلب البيانات:', error);
+                showError('❌ فشل تحميل البيانات من الخادم. تأكد من اتصالك بالإنترنت.');
+                return [];
+            } finally {
+                isLoading = false;
+                showLoading(false);
+            }
+        }
+
+        // دالة فلترة المنتجات حسب القسم
+        function filterByCategory(products, category) {
+            if (!category || category === '') return products;
+            return products.filter(p => p.category === category);
+        }
+
+        // دالة عرض المنتجات
         function displayProducts(productsToShow) {
             const grid = document.getElementById('productsGrid');
             const badge = document.getElementById('countBadge');
             
-            // تحديث العداد
-            badge.innerHTML = `📦 عدد المنتجات: ${productsToShow.length}`;
-            
-            // لو مفيش منتجات
-            if (productsToShow.length === 0) {
-                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px;">❌ مفيش منتجات تطابق البحث</div>';
+            if (!productsToShow || productsToShow.length === 0) {
+                badge.innerHTML = `📦 عدد المنتجات: 0`;
+                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px;">❌ لا توجد منتجات تطابق البحث</div>';
                 return;
             }
             
-            // عرض كل منتج
+            badge.innerHTML = `📦 عدد المنتجات: ${productsToShow.length}`;
+            
             let html = '';
             productsToShow.forEach(p => {
+                // حساب التقييم بنجوم
+                const rating = p.rating || 0;
+                const stars = '⭐'.repeat(Math.floor(rating)) + (rating % 1 >= 0.5 ? '½' : '');
+                
                 html += `
                     <div class="product">
-                        <div class="title">${p.title}</div>
-                        <div class="category">${p.category}</div>
-                        <div class="brand">🏷️ ${p.brand}</div>
-                        <div class="price">💰 $${p.price}</div>
-                        <div class="desc">${p.description.substring(0, 120)}${p.description.length > 120 ? '...' : ''}</div>
+                        <div class="title">${escapeHtml(p.title)}</div>
+                        <div class="category">${escapeHtml(p.category)}</div>
+                        <div class="brand">🏷️ ${escapeHtml(p.brand || 'غير محدد')}</div>
+                        <div class="price">💰 $${p.price.toFixed(2)}</div>
+                        ${rating ? `<div class="rating">${stars} (${rating.toFixed(1)})</div>` : ''}
+                        <div class="desc">${escapeHtml(p.description.substring(0, 120))}${p.description.length > 120 ? '...' : ''}</div>
+                        <div class="stock">📦 المخزون: ${p.stock || 0} وحدة</div>
                     </div>
                 `;
             });
             grid.innerHTML = html;
         }
 
+        // دالة لعرض رسالة خطأ
+        function showError(message) {
+            const grid = document.getElementById('productsGrid');
+            const badge = document.getElementById('countBadge');
+            badge.innerHTML = `⚠️ خطأ`;
+            grid.innerHTML = `<div class="error" style="grid-column:1/-1;">${escapeHtml(message)}<br><br><button onclick="resetAndShowAll()" style="margin-top:10px;">🔄 إعادة المحاولة</button></div>`;
+        }
+
+        // دالة إظهار/إخفاء مؤشر التحميل
+        function showLoading(show) {
+            const grid = document.getElementById('productsGrid');
+            const badge = document.getElementById('countBadge');
+            if (show) {
+                badge.innerHTML = `⏳ جاري التحميل...`;
+                grid.innerHTML = '<div class="loading">🔄 جلب البيانات من الخادم...<br><small>https://dummyjson.com/products/search</small></div>';
+            }
+        }
+
+        // دالة تنقية النص من HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
         // دالة البحث الرئيسية
-        function searchProducts() {
-            let query = document.getElementById('searchInput').value.toLowerCase().trim();
+        async function searchProducts() {
+            if (isLoading) return;
             
-            // لو خانة البحث فاضية، اعرض كل المنتجات
-            if (query === "") {
-                displayProducts(data.products);
+            const query = document.getElementById('searchInput').value.trim();
+            const category = document.getElementById('categorySelect').value;
+            
+            // نجيب البيانات من API بناءً على كلمة البحث
+            const products = await fetchProductsFromAPI(query);
+            
+            if (products.length === 0) {
+                displayProducts([]);
                 return;
             }
             
-            // الفلترة: دور في العنوان، الوصف، القسم، والماركة
-            let foundProducts = data.products.filter(product => {
-                return product.title.toLowerCase().includes(query) ||
-                       product.description.toLowerCase().includes(query) ||
-                       product.category.toLowerCase().includes(query) ||
-                       product.brand.toLowerCase().includes(query);
-            });
+            // نفلتر حسب القسم
+            let filtered = filterByCategory(products, category);
             
-            // اعرض النتايج
-            displayProducts(foundProducts);
+            // لو فيه بحث والAPI جاب كل حاجة، نفلتر تاني عشان نتأكد (الAPI بيعمل بحث بس ممكن نضيف فلترة إضافية)
+            if (query && category) {
+                filtered = filtered.filter(p => 
+                    p.title.toLowerCase().includes(query.toLowerCase()) ||
+                    p.description.toLowerCase().includes(query.toLowerCase()) ||
+                    p.brand?.toLowerCase().includes(query.toLowerCase())
+                );
+            }
             
-            // لو مفيش نتايج، رسالة هتظهر جوه displayProducts
+            displayProducts(filtered);
         }
 
-        // دالة لعرض الكل وتفريغ خانة البحث
-        function resetAndShowAll() {
+        // دالة لعرض الكل وتفريغ الخانات
+        async function resetAndShowAll() {
+            if (isLoading) return;
+            
             document.getElementById('searchInput').value = '';
-            displayProducts(data.products);
+            document.getElementById('categorySelect').value = '';
+            
+            const products = await fetchProductsFromAPI('');
+            displayProducts(products);
         }
 
-        // أول ما الصفحة تتحمل، اعرض كل المنتجات
-        window.onload = function() {
-            displayProducts(data.products);
-            
-            // خلي الضغط على Enter في خانة البحث ينفذ البحث
-            document.getElementById('searchInput').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    searchProducts();
-                }
-            });
-        };
+        // دالة تحميل البيانات الأولية عند فتح الصفحة
+        async function loadInitialData() {
+            const products = await fetchProductsFromAPI('');
+            displayProducts(products);
+        }
+
+        // ربط الأحداث
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProducts();
+            }
+        });
+        
+        document.getElementById('categorySelect').addEventListener('change', function() {
+            searchProducts();
+        });
+
+        // بدء التحميل عند فتح الصفحة
+        loadInitialData();
     </script>
 </body>
 </html>
