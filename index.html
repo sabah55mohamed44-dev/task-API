@@ -1,54 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html dir="rtl" lang="ar">
 <head>
-  <meta charset="UTF-8">
-  <title>Products</title>
-  <style>
-    body {
-      font-family: Arial;
-    }
-    .container {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 20px;
-    }
-    .card {
-      border: 1px solid #ccc;
-      padding: 10px;
-      border-radius: 10px;
-      text-align: center;
-    }
-    img {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title>نظام البحث - جميع المنتجات</title>
+    <style>
+        body { font-family: Arial; background: #f5f5f5; padding: 20px; margin: 0; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 12px; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        input { flex: 1; padding: 12px; font-size: 18px; border: 1px solid #ccc; border-radius: 8px; }
+        button { padding: 12px 24px; background: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        .reset-btn { background: #6c757d; }
+        .reset-btn:hover { background: #5a6268; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+        .product { border: 1px solid #ddd; border-radius: 8px; padding: 15px; background: #fafafa; transition: 0.3s; }
+        .product:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-2px); }
+        .title { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 8px; }
+        .category { display: inline-block; background: #007bff; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; margin: 8px 0; }
+        .price { color: #28a745; font-weight: bold; font-size: 20px; margin: 10px 0; }
+        .brand { color: #6c757d; font-size: 14px; margin: 5px 0; }
+        .desc { color: #555; font-size: 13px; line-height: 1.4; margin-top: 8px; }
+        .count-badge { background: #28a745; color: white; padding: 5px 12px; border-radius: 20px; display: inline-block; margin-bottom: 15px; }
+        h2 { margin-top: 0; }
+    </style>
 </head>
 <body>
-
-<h1>Products</h1>
-<div class="container" id="products"></div>
-
-<script>
-fetch("https://dummyjson.com/products/search?q=")
-  .then(res => res.json())
-  .then(data => {
-    let products = data.products;
-    let container = document.getElementById("products");
-
-    products.forEach(product => {
-      container.innerHTML += `
-        <div class="card">
-          <img src="${product.thumbnail}" />
-          <h3>${product.title}</h3>
-          <p>💲 ${product.price}</p>
-          <p>⭐ ${product.rating}</p>
+    <div class="container">
+        <h2>🛍️ مستودع المنتجات</h2>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 ابحث عن منتج... (مثال: beauty, red, apple, chair, lipstick)" autocomplete="off">
+            <button onclick="searchProducts()">بحث</button>
+            <button class="reset-btn" onclick="resetAndShowAll()">عرض الكل</button>
         </div>
-      `;
-    });
-  });
-</script>
 
+        <div id="results">
+            <div class="count-badge" id="countBadge">📦 تحميل المنتجات...</div>
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        // كل المنتجات زي ما هي من الرابط بتاعك
+        const data = {"products":[{"id":1,"title":"Essence Mascara Lash Princess","description":"The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects.","category":"beauty","price":9.99,"brand":"Essence"},{"id":2,"title":"Eyeshadow Palette with Mirror","description":"The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks.","category":"beauty","price":19.99,"brand":"Glamour Beauty"},{"id":3,"title":"Powder Canister","description":"The Powder Canister is a finely milled setting powder designed to set makeup and control shine.","category":"beauty","price":14.99,"brand":"Velvet Touch"},{"id":4,"title":"Red Lipstick","description":"The Red Lipstick is a classic and bold choice for adding a pop of color to your lips.","category":"beauty","price":12.99,"brand":"Chic Cosmetics"},{"id":5,"title":"Red Nail Polish","description":"The Red Nail Polish offers a rich and glossy red hue for vibrant and polished nails.","category":"beauty","price":8.99,"brand":"Nail Couture"},{"id":6,"title":"Calvin Klein CK One","description":"CK One by Calvin Klein is a classic unisex fragrance, known for its fresh and clean scent.","category":"fragrances","price":49.99,"brand":"Calvin Klein"},{"id":7,"title":"Chanel Coco Noir Eau De","description":"Coco Noir by Chanel is an elegant and mysterious fragrance, featuring notes of grapefruit, rose, and sandalwood.","category":"fragrances","price":129.99,"brand":"Chanel"},{"id":8,"title":"Dior J'adore","description":"J'adore by Dior is a luxurious and floral fragrance, known for its blend of ylang-ylang, rose, and jasmine.","category":"fragrances","price":89.99,"brand":"Dior"},{"id":9,"title":"Dolce Shine Eau de","description":"Dolce Shine by Dolce & Gabbana is a vibrant and fruity fragrance, featuring notes of mango, jasmine, and blonde woods.","category":"fragrances","price":69.99,"brand":"Dolce & Gabbana"},{"id":10,"title":"Gucci Bloom Eau de","description":"Gucci Bloom by Gucci is a floral and captivating fragrance, with notes of tuberose, jasmine, and Rangoon creeper.","category":"fragrances","price":79.99,"brand":"Gucci"},{"id":11,"title":"Annibale Colombo Bed","description":"The Annibale Colombo Bed is a luxurious and elegant bed frame, crafted with high-quality materials.","category":"furniture","price":1899.99,"brand":"Annibale Colombo"},{"id":12,"title":"Annibale Colombo Sofa","description":"The Annibale Colombo Sofa is a sophisticated and comfortable seating option, featuring exquisite design.","category":"furniture","price":2499.99,"brand":"Annibale Colombo"},{"id":13,"title":"Bedside Table African Cherry","description":"The Bedside Table in African Cherry is a stylish and functional addition to your bedroom.","category":"furniture","price":299.99,"brand":"Furniture Co."},{"id":14,"title":"Knoll Saarinen Executive Conference Chair","description":"The Knoll Saarinen Executive Conference Chair is a modern and ergonomic chair for your office.","category":"furniture","price":499.99,"brand":"Knoll"},{"id":15,"title":"Wooden Bathroom Sink With Mirror","description":"The Wooden Bathroom Sink with Mirror is a unique and stylish addition to your bathroom.","category":"furniture","price":799.99,"brand":"Bath Trends"},{"id":16,"title":"Apple","description":"Fresh and crisp apples, perfect for snacking or incorporating into various recipes.","category":"groceries","price":1.99,"brand":"Fresh Farms"},{"id":17,"title":"Beef Steak","description":"High-quality beef steak, great for grilling or cooking to your preferred level of doneness.","category":"groceries","price":12.99,"brand":"Prime Meats"},{"id":18,"title":"Cat Food","description":"Nutritious cat food formulated to meet the dietary needs of your feline friend.","category":"groceries","price":8.99,"brand":"PetCare"},{"id":19,"title":"Chicken Meat","description":"Fresh and tender chicken meat, suitable for various culinary preparations.","category":"groceries","price":9.99,"brand":"Farm Fresh"},{"id":20,"title":"Cooking Oil","description":"Versatile cooking oil suitable for frying, sautéing, and various culinary applications.","category":"groceries","price":4.99,"brand":"PureGold"},{"id":21,"title":"Cucumber","description":"Crisp and hydrating cucumbers, ideal for salads, snacks, or as a refreshing side.","category":"groceries","price":1.49,"brand":"GreenHarvest"},{"id":22,"title":"Dog Food","description":"Specially formulated dog food designed to provide essential nutrients for your canine companion.","category":"groceries","price":10.99,"brand":"PetCare"},{"id":23,"title":"Eggs","description":"Fresh eggs, a versatile ingredient for baking, cooking, or breakfast.","category":"groceries","price":2.99,"brand":"Happy Hens"},{"id":24,"title":"Fish Steak","description":"Quality fish steak, suitable for grilling, baking, or pan-searing.","category":"groceries","price":14.99,"brand":"OceanFresh"},{"id":25,"title":"Green Bell Pepper","description":"Fresh and vibrant green bell pepper, perfect for adding color and flavor to your dishes.","category":"groceries","price":1.29,"brand":"GreenHarvest"},{"id":26,"title":"Green Chili Pepper","description":"Spicy green chili pepper, ideal for adding heat to your favorite recipes.","category":"groceries","price":0.99,"brand":"SpiceMaster"},{"id":27,"title":"Honey Jar","description":"Pure and natural honey in a convenient jar, perfect for sweetening beverages.","category":"groceries","price":6.99,"brand":"NatureSweet"},{"id":28,"title":"Ice Cream","description":"Creamy and delicious ice cream, available in various flavors for a delightful treat.","category":"groceries","price":5.49,"brand":"FrostyJoy"},{"id":29,"title":"Juice","description":"Refreshing fruit juice, packed with vitamins and great for staying hydrated.","category":"groceries","price":3.99,"brand":"FreshSip"},{"id":30,"title":"Kiwi","description":"Nutrient-rich kiwi, perfect for snacking or adding a tropical twist to your dishes.","category":"groceries","price":2.49,"brand":"TropicalFruits"}]};
+
+        // دالة عرض المنتجات (بتاخد مصفوفة المنتجات وتعرضها)
+        function displayProducts(productsToShow) {
+            const grid = document.getElementById('productsGrid');
+            const badge = document.getElementById('countBadge');
+            
+            // تحديث العداد
+            badge.innerHTML = `📦 عدد المنتجات: ${productsToShow.length}`;
+            
+            // لو مفيش منتجات
+            if (productsToShow.length === 0) {
+                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px;">❌ مفيش منتجات تطابق البحث</div>';
+                return;
+            }
+            
+            // عرض كل منتج
+            let html = '';
+            productsToShow.forEach(p => {
+                html += `
+                    <div class="product">
+                        <div class="title">${p.title}</div>
+                        <div class="category">${p.category}</div>
+                        <div class="brand">🏷️ ${p.brand}</div>
+                        <div class="price">💰 $${p.price}</div>
+                        <div class="desc">${p.description.substring(0, 120)}${p.description.length > 120 ? '...' : ''}</div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        // دالة البحث الرئيسية
+        function searchProducts() {
+            let query = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            // لو خانة البحث فاضية، اعرض كل المنتجات
+            if (query === "") {
+                displayProducts(data.products);
+                return;
+            }
+            
+            // الفلترة: دور في العنوان، الوصف، القسم، والماركة
+            let foundProducts = data.products.filter(product => {
+                return product.title.toLowerCase().includes(query) ||
+                       product.description.toLowerCase().includes(query) ||
+                       product.category.toLowerCase().includes(query) ||
+                       product.brand.toLowerCase().includes(query);
+            });
+            
+            // اعرض النتايج
+            displayProducts(foundProducts);
+            
+            // لو مفيش نتايج، رسالة هتظهر جوه displayProducts
+        }
+
+        // دالة لعرض الكل وتفريغ خانة البحث
+        function resetAndShowAll() {
+            document.getElementById('searchInput').value = '';
+            displayProducts(data.products);
+        }
+
+        // أول ما الصفحة تتحمل، اعرض كل المنتجات
+        window.onload = function() {
+            displayProducts(data.products);
+            
+            // خلي الضغط على Enter في خانة البحث ينفذ البحث
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchProducts();
+                }
+            });
+        };
+    </script>
 </body>
 </html>
